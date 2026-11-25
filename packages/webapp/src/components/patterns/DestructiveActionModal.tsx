@@ -1,25 +1,26 @@
+import { Trash2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 
 import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
     Button,
-    Dialog,
-    DialogBody,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
     Field,
     FieldLabel,
     Input
 } from '@nangohq/design-system';
 
+import type { AlertDialogContentProps } from '@nangohq/design-system';
+
 interface DestructiveActionModalProps {
-    title: string;
+    title: React.ReactNode;
     description: React.ReactNode;
-    inputLabel: string;
     confirmationKeyword: string;
     confirmButtonText: string;
     cancelButtonText?: string;
@@ -27,19 +28,20 @@ interface DestructiveActionModalProps {
     onConfirm: () => void;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    size?: AlertDialogContentProps['size'];
 }
 
 export const DestructiveActionModal: React.FC<DestructiveActionModalProps> = ({
     title,
     description,
-    inputLabel,
     confirmationKeyword,
     confirmButtonText,
     cancelButtonText = 'Cancel',
     trigger,
     onConfirm,
     open,
-    onOpenChange
+    onOpenChange,
+    size
 }) => {
     const [confirmText, setConfirmText] = useState('');
     const inputId = useId();
@@ -55,48 +57,47 @@ export const DestructiveActionModal: React.FC<DestructiveActionModalProps> = ({
     }, [open]);
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
-                </DialogHeader>
-                <DialogBody>
-                    <form
-                        id={formId}
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            if (isConfirmed) {
-                                onConfirm();
-                            }
-                        }}
-                    >
-                        <Field>
-                            <FieldLabel htmlFor={inputId}>{inputLabel}</FieldLabel>
-                            <Input
-                                id={inputId}
-                                name="confirmation"
-                                value={confirmText}
-                                onChange={(event) => setConfirmText(event.target.value)}
-                                placeholder="Enter confirmation text"
-                                autoComplete="off"
-                            />
-                        </Field>
-                    </form>
-                </DialogBody>
-
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="outline" size="sm">
-                            {cancelButtonText}
-                        </Button>
-                    </DialogClose>
+        <AlertDialog open={open} onOpenChange={onOpenChange}>
+            {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
+            <AlertDialogContent size={size} destructive>
+                <AlertDialogHeader icon={<Trash2 />}>
+                    <AlertDialogTitle>{title}</AlertDialogTitle>
+                    <AlertDialogDescription>{description}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <form
+                    id={formId}
+                    className="px-4 pb-4"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (isConfirmed) {
+                            onConfirm();
+                        }
+                    }}
+                >
+                    <Field>
+                        <FieldLabel htmlFor={inputId}>
+                            <span>
+                                Type <code className="type-code-regular-sm">{confirmationKeyword}</code> to confirm
+                            </span>
+                        </FieldLabel>
+                        <Input
+                            id={inputId}
+                            name="confirmation"
+                            mono
+                            value={confirmText}
+                            onChange={(event) => setConfirmText(event.target.value)}
+                            autoComplete="off"
+                            spellCheck={false}
+                        />
+                    </Field>
+                </form>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>{cancelButtonText}</AlertDialogCancel>
                     <Button type="submit" form={formId} variant="danger" size="sm" disabled={!isConfirmed}>
                         {confirmButtonText}
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     );
 };
